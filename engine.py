@@ -156,6 +156,15 @@ def _get_neighbors(field: list[list[int]], row: int, col: int) -> list[tuple[int
 
     return neighbors
 
+def _reveal_all_mines(field: list[list[int]]):
+    """ """
+    width, height = _get_size(field)
+    for row in range(height):
+        for col in range(width):
+            value, state = field[row][col]
+            if value == MINE_VALUE:
+                field[row][col] = _mkcell(MINE_VALUE, REVEALED)
+
 
 def init_minefield(width: int = 5, height: int = 5) -> list[list[int]]:
     """Initializes a minefield with the specified width and height.
@@ -243,6 +252,7 @@ def reveal_cell(field: list[list[int]], row: int, col: int):
         )
     if value == MINE_VALUE:
         field[row][col] = _mkcell(MINE_VALUE, REVEALED)
+        _reveal_all_mines(field)
     else:
         count = count_neighboring_mines(field, row, col)
         field[row][col] = _mkcell(count, REVEALED)

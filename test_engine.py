@@ -3,6 +3,7 @@ import pytest
 import engine
 from engine import HIDDEN, MINE_VALUE, REVEALED
 
+# ----------------------------------- FIXTURES ------------------------------------------------------------
 
 @pytest.fixture
 def empty_field() -> list[list[int]]:
@@ -22,6 +23,7 @@ def mined_field():
 
 @pytest.fixture
 def reveal_field():
+
     return [
         [(0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN)],
         [(0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN)],
@@ -36,6 +38,19 @@ def reveal_field():
         [(0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN)],
         [(0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN)],
     ]
+
+
+@pytest.fixture
+def cascade_field():
+    return [
+        [(MINE_VALUE, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (9, HIDDEN)],
+        [(0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN)],
+        [(0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN)],
+        [(0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (9, HIDDEN)],
+    ]
+
+
+# ----------------------------------------- TESTS ---------------------------------------------------------
 
 
 def test_init_minefield_square():
@@ -207,16 +222,6 @@ def test_refuse_reveal_off_bounds_cells(
         engine.reveal_cell(reveal_field, 50, 50)
 
 
-@pytest.fixture
-def cascade_field():  # sera déplacé plus tard
-    return [
-        [(MINE_VALUE, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (9, HIDDEN)],
-        [(0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN)],
-        [(0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN)],
-        [(0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (9, HIDDEN)],
-    ]
-
-
 def test_cascade_reveal(cascade_field):
     # Révéler (1, 2) - cellule avec 0 mines voisines
     engine.reveal_cell(cascade_field, 1, 2)
@@ -233,3 +238,19 @@ def test_cascade_reveal(cascade_field):
 
     # Zone NON-CASCADÉE reste HIDDEN
     assert cascade_field[0][4] == (MINE_VALUE, HIDDEN)  # Mine isolée
+
+
+def test_reveal_mine_reveals_all_mines(mined_field):
+    # 9 0 0 0 0 9
+    # 0 0 0 0 0 0
+    # 9 0 9 9 0 9
+    # 0 0 0 0 0 0
+    # 9 0 0 0 0 9
+    engine.reveal_cell(mined_field, 0, 0)
+
+    assert all(
+        [
+            mined_field[r][c] == (MINE_VALUE, REVEALED)
+            for r, c in [(0, 0), (0, 5), (2, 0), (2, 2), (2, 3), (2, 5), (4, 0), (4, 5)]
+        ]
+    )
