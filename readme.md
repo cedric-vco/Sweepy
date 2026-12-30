@@ -127,4 +127,5 @@ Tout échec au-delà du changement attendu = **vraie régression à traiter**, p
   - [ ] RED 5: Placer une mine sur le plateau.
   - [ ] RED 6: Placer plusieurs mines sur le plateau.
   - [ ] RED 7: Placer *aléatoirement* **plusieurs** mines sur le plateau.
+  - [ ] RED 8: On évite de placer une mine sur la position initiale (première case à révéler).
 

@@ -48,12 +48,12 @@ def test_reject_invalid_dimensions(width: int, height: int):
 @pytest.mark.parametrize(
     "row,col", [(2, 2), (3, 0), (0, 3), (0, 0), (4, 4), (0, 4), (4, 0)]
 )
-def test_place_one_mine_on_field(empty_field, row: int, col: int):
+def test_place_one_mine_on_field(empty_field: list[list[int]], row: int, col: int):
     engine.__place_mine(empty_field, row, col)
     assert empty_field[row][col] == 9
 
 
-def test_place_five_mines_on_field(empty_field):
+def test_place_five_mines_on_field(empty_field: list[list[int]]):
     engine.place_mines(empty_field, 5)
     assert sum(1 for row in empty_field for cell in row if cell == 9) == 5
 
@@ -67,3 +67,14 @@ def test_place_mines_randomly_on_minefield():
         pos_list.append(pos)
 
     assert any(pos_list[i] != pos_list[i + 1] for i in range(len(pos_list) - 1))
+
+
+@pytest.mark.parametrize(
+    "initial_pos", [(0, 0), (1, 3), (2, 2), (0, 4), (4, 4), (4, 0)]
+)
+def test_place_mines_randomly_without_initial_position(
+    empty_field: list[list[int]], initial_pos: tuple[int, int]
+):
+    engine.place_mines(empty_field, 20, initial_pos)
+    ir, ic = initial_pos
+    assert empty_field[ir][ic] == 0

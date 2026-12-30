@@ -28,7 +28,11 @@ def __place_mine(field: list[list[int]], row: int, col: int):
     field[row][col] = 9
 
 
-def place_mines(field: list[list[int]], mine_number: int):
+def place_mines(
+    field: list[list[int]],
+    mine_number: int,
+    initial_position: tuple[int, int] | None = None,
+):
     """Places mines randomly on the minefield.
 
     Args:
@@ -44,6 +48,8 @@ def place_mines(field: list[list[int]], mine_number: int):
     length = len(field[0])
 
     cells = [(r, c) for r in range(length) for c in range(height)]
+    if initial_position is not None:
+        cells.remove(initial_position)
 
     for r, c in random.sample(cells, mine_number):
         __place_mine(field, r, c)
