@@ -51,6 +51,74 @@ Le jeu repose sur de la logique pure (placement des mines, calcul des voisins, p
 ### Contraintes
 
 - La taille du plateau de jeu est située entre 5 et 20 cases de long et entre 5 et 20 cases de haut.
+- Le nombre de mines est min 1/5 du tableau et max 1/3 du tableau.
+- Stack technique : TUI avec `colorama`, GUI `tkinter` (plus tard).
+- Architecture : moteur (logique pure, pas de POO), TUI, GUI. Les trois utilisent le même moteur.
 
-## Étapes RED
-- [ ] créer un tableau carré de 5×5 cases initialisé à 0.
+## Règles TDD pour Sweepy
+
+### KISS/YAGNI sans casser la garantie anti-régression
+
+#### 1. Cycle strict
+
+**RED** (test qui échoue) → **GREEN** (code minimal) → **REFACTOR** (amélioration, tests toujours verts).
+
+Chaque cycle doit respecter cet ordre sans exception.
+
+#### 2. KISS/YAGNI s'appliquent à l'implémentation, pas au contrat de test
+
+Commence avec la structure la plus simple possible (ex. `grille[l][c] = 0`), sans anticiper une évolution future.
+
+**YAGNI ≠ ignorer le RED**. Si un RED demande des paramètres, tu les ajoutes. Mais tu n'ajoutes pas de fonction « au cas où » elle servirait un jour.
+
+#### 3. Teste directement tant que c'est possible
+
+Pas besoin d'une fonction d'accès (`valeur()`) dès le RED 1 « au cas où ».
+
+Introduis-la **seulement au RED où elle devient réellement nécessaire** (par exemple, au moment d'ajouter les tuples pour l'état des cases).
+
+**Exemple** :
+- RED 1 : `assert grille == [[0]*5 for _ in range(5)]` ✓ (accès direct)
+- RED 2 : `placer_mine(grille, 2, 2); assert grille[2][2] == 9` ✓ (accès direct)
+- RED 4 (tuples) : `assert valeur(grille, 2, 2) == 9` ✓ (API introduite au moment où elle devient indispensable)
+
+#### 4. Ne jamais créer de fixture « anticipée »
+
+Une fixture peut varier les **données** (grille vide, grille avec mines, ...), jamais le **schéma de structure**.
+
+**Interdit** : `@pytest.fixture def grille_tuple_ready(): return [[(0, "H") for _ in range(5)] for _ in range(5)]` (anticipation de RED 4)
+
+**Autorisé** : `@pytest.fixture def grille(): return init_minefield()` (utilise le code réel)
+
+#### 5. Quand la structure interne change
+
+(Ex. : introduction des tuples au RED 4)
+
+**Faire en même temps, au moment du REFACTOR** :
+
+1. Modifier le code de production.
+2. Modifier les fixtures pour refléter la nouvelle structure réelle.
+3. Modifier les anciens tests pour qu'ils passent par l'**API d'accès** plutôt que par l'index brut.
+
+#### 6. Règle d'or : changer le quoi ou le comment ?
+
+Est-ce qu'on change la **propriété vérifiée** (le quoi) ou seulement la **façon d'y accéder** (le comment) ?
+
+- **Changer le comment** pour suivre une évolution réelle du code → refactor **légitime**.
+- **Changer le quoi** pour faire passer un test → **interdit**, ça viole la garantie TDD.
+
+#### 7. Après un refactor de structure
+
+Relancer **toute la suite de tests**.
+
+Tout échec au-delà du changement attendu = **vraie régression à traiter**, pas dommage collatéral.
+
+---
+
+## Étapes de développement
+
+### Étapes RED
+
+- [ ] Étape 1 : Grille (création, dimensions, lecture)
+  - [ ] RED 1: Créer une grille carrée 5×5 initialisée à 0.
+  - [ ] RED 2: Créer une grille rectangle x×y initialisée à 0. 
