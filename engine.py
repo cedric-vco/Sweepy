@@ -15,3 +15,14 @@ def init_minefield(width: int = 5, height: int = 5) -> list[list[int]]:
         raise ValueError(f"Height must be between 5 and 20, got {height}")
 
     return [[0 for _ in range(width)] for _ in range(height)]
+
+
+def place_mine(field: list[list[int]], row: int, col: int):
+    """Places a mine at the specified position in the minefield.
+
+    Args:
+        field (list[list[int]]): The minefield to modify.
+        row (int): The row index where the mine should be placed.
+        col (int): The column index where the mine should be placed.
+    """
+    field[row][col] = 9
