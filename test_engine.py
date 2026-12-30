@@ -3,6 +3,11 @@ import pytest
 import engine
 
 
+@pytest.fixture
+def empty_field() -> list[list[int]]:
+    return engine.init_minefield(5, 5)
+
+
 def test_init_minefield_square():
     assert engine.init_minefield() == [
         [0, 0, 0, 0, 0],
@@ -37,11 +42,17 @@ def test_reject_invalid_dimensions(width: int, height: int):
         engine.init_minefield(width, height)
 
 
-@pytest.fixture  # Mauvais endroit, sera déplacé en début de fichier ultérieurement
-def empty_field() -> list[list[int]]:
-    return engine.init_minefield(5, 5)
 
 
-def test_place_one_mine_on_field(empty_field):
-    engine.place_mine(empty_field, 2, 2)
-    assert empty_field[2][2] == 9
+
+@pytest.mark.parametrize(
+    "row,col", [(2, 2), (3, 0), (0, 3), (0, 0), (4, 4), (0, 4), (4, 0)]
+)
+def test_place_one_mine_on_field(empty_field, row: int, col: int):
+    engine.__place_mine(empty_field, row, col)
+    assert empty_field[row][col] == 9
+
+
+def test_place_five_mines_on_field(empty_field):
+    engine.place_mines(empty_field, 5)
+    assert sum(1 for row in empty_field for cell in row if cell == 9) == 5
