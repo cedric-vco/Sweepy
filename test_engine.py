@@ -1,7 +1,7 @@
 import pytest
 
 import engine
-from engine import MINE_VALUE
+from engine import HIDDEN, MINE_VALUE, REVEALED
 
 
 @pytest.fixture
@@ -9,23 +9,52 @@ def empty_field() -> list[list[int]]:
     return engine.init_minefield(5, 10)
 
 
+@pytest.fixture
+def mined_field():
+    return [
+        [(9, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (9, HIDDEN)],
+        [(0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN)],
+        [(9, HIDDEN), (0, HIDDEN), (9, HIDDEN), (9, HIDDEN), (0, HIDDEN), (9, HIDDEN)],
+        [(0, HIDDEN), (0, HIDDEN), (9, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN)],
+        [(9, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (9, HIDDEN)],
+    ]
+
+
+@pytest.fixture
+def reveal_field():
+    return [
+        [(0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN)],
+        [(0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN)],
+        [
+            (0, HIDDEN),
+            (4, REVEALED),
+            (0, HIDDEN),
+            (0, HIDDEN),
+            (0, HIDDEN),
+            (0, HIDDEN),
+        ],
+        [(0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN)],
+        [(0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN)],
+    ]
+
+
 def test_init_minefield_square():
     assert engine.init_minefield() == [
-        [0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0],
+        [(0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN)],
+        [(0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN)],
+        [(0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN)],
+        [(0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN)],
+        [(0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN)],
     ]
 
 
 def test_init_minefield_rect_field():
     assert engine.init_minefield(6, 5) == [
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
-        [0, 0, 0, 0, 0, 0],
+        [(0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN)],
+        [(0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN)],
+        [(0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN)],
+        [(0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN)],
+        [(0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN)],
     ]
 
 
@@ -34,7 +63,7 @@ def test_init_minefield_boundaries(width: int, height: int):
     field = engine.init_minefield(width, height)
     assert len(field) == height, "Height boundary mismatch"
     assert len(field[0]) == width, "Width boundary mismatch"
-    assert all(cell == 0 for line in field for cell in line), "Wrong initialization"
+    assert all(cell[0] == 0 for line in field for cell in line), "Wrong initialization"
 
 
 @pytest.mark.parametrize("width,height", [(1, 1), (21, 21), (2, 30), (30, 2)])
@@ -47,14 +76,17 @@ def test_reject_invalid_dimensions(width: int, height: int):
     "row,col", [(2, 2), (3, 0), (0, 3), (0, 0), (4, 4), (0, 4), (4, 0)]
 )
 def test_place_one_mine_on_field(empty_field: list[list[int]], row: int, col: int):
-    engine.__place_mine(empty_field, row, col)
-    assert empty_field[row][col] == 9
+    engine._place_mine(empty_field, row, col)
+    assert empty_field[row][col] == (MINE_VALUE, HIDDEN)
 
 
 def test_place_ten_mines_on_field(empty_field: list[list[int]]):
     mines = 10
     engine.place_mines(empty_field, mines)
-    assert sum(1 for row in empty_field for cell in row if cell == 9) == mines
+    assert (
+        sum(1 for row in empty_field for cell in row if cell == (MINE_VALUE, HIDDEN))
+        == mines
+    )
 
 
 def test_place_mines_randomly_on_minefield():
@@ -62,7 +94,12 @@ def test_place_mines_randomly_on_minefield():
     for _ in range(5):
         field = engine.init_minefield(5, 5)  # déjà testé
         engine.place_mines(field, 5)
-        pos = {(r, c) for r in range(5) for c in range(5) if field[r][c] == 9}
+        pos = {
+            (r, c)
+            for r in range(5)
+            for c in range(5)
+            if field[r][c] == (MINE_VALUE, HIDDEN)
+        }
         pos_list.append(pos)
 
     assert any(pos_list[i] != pos_list[i + 1] for i in range(len(pos_list) - 1))
@@ -76,7 +113,7 @@ def test_place_mines_randomly_without_initial_position(
 ):
     engine.place_mines(empty_field, 15, initial_pos)
     ir, ic = initial_pos
-    assert empty_field[ir][ic] == 0
+    assert empty_field[ir][ic][0] == 0
 
 
 @pytest.mark.parametrize(
@@ -104,7 +141,9 @@ def test_reject_mine_count_too_large(width: int, height: int):
 def test_accept_mine_count_at_min_limit(width: int, height: int, mmr: int):
     field = engine.init_minefield(width, height)
     engine.place_mines(field, mmr)
-    assert sum(1 for row in field for cell in row if cell == MINE_VALUE) == mmr
+    assert (
+        sum(1 for row in field for cell in row if cell == (MINE_VALUE, HIDDEN)) == mmr
+    )
 
 
 @pytest.mark.parametrize(
@@ -114,18 +153,9 @@ def test_accept_mine_count_at_min_limit(width: int, height: int, mmr: int):
 def test_accept_mine_count_at_max_limit(width: int, height: int, mmr: int):
     field = engine.init_minefield(width, height)
     engine.place_mines(field, mmr)
-    assert sum(1 for row in field for cell in row if cell == MINE_VALUE) == mmr
-
-
-@pytest.fixture
-def mined_field():  # sera déplacé plus tard
-    return [
-        [9, 0, 0, 0, 0, 9],
-        [0, 0, 0, 0, 0, 0],
-        [9, 0, 9, 9, 0, 9],
-        [0, 0, 9, 0, 0, 0],
-        [9, 0, 0, 0, 0, 9],
-    ]
+    assert (
+        sum(1 for row in field for cell in row if cell == (MINE_VALUE, HIDDEN)) == mmr
+    )
 
 
 @pytest.mark.parametrize(
@@ -145,3 +175,25 @@ def test_count_neighboring_mines(
     mined_field: list[list[int]], row: int, col: int, expected: int
 ):
     assert engine.count_neighboring_mines(mined_field, row, col) == expected
+
+
+@pytest.mark.parametrize(
+    "row,col,expected",
+    [
+        (0, 1, (1, REVEALED)),
+        (1, 1, (3, REVEALED)),
+        (3, 3, (3, REVEALED)),
+        (1, 4, (3, REVEALED)),
+        (0, 0, (MINE_VALUE, REVEALED)),
+        (0, 5, (MINE_VALUE, REVEALED)),
+        (4, 5, (MINE_VALUE, REVEALED)),
+    ],
+)
+def test_reveal_cell(mined_field, row: int, col: int, expected: tuple[int, str]):
+    engine.reveal_cell(mined_field, row, col)
+    assert mined_field[row][col] == expected
+
+
+def test_refuse_reveal_cell_already_revealed(reveal_field):
+    with pytest.raises(ValueError):
+        engine.reveal_cell(reveal_field, 2, 1)

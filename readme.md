@@ -135,5 +135,23 @@ Tout échec au-delà du changement attendu = **vraie régression à traiter**, p
 > [!WARNING]
 > Il est temps de refactorer. Le code devient conséquent, il est nécessaire de faire un peu de ménager et d’améliorer la visibilité du code, autant des tests que du moteur.
 
-- [ ] Étape 3: Calculer le nombre de mines dans le voisinage. (Demande un autre refactor.)
+- [ ] Étape 3: Calculer le nombre de mines dans le voisinage.
   - [ ] RED 11: Compter le nombre de mines dans le voisinage d’une cellule.
+
+- [ ] Étape 4: Révéler les mines.
+  - [ ] REFACTOR: Intégrer le statut de la cellule: H pour *caché*, R pour *révélé*, F pour *drapeau*.
+  - [ ] RED 12: "Révéler" une case (le passer en *R* et stocker le compte à la place du *0*).
+  - [ ] RED 13: Refuser de révéler une cellule déjà révélée (ValueError).
+  - [ ] RED 14: Refuser de révéler une cellule hors limites.
+  - [ ] RED 15: Révélation en cascade pour les cellules à 0 dans le voisinage.
+  - [ ] RED 16: Révéler une mine les révèle toutes. (=> fin du jeu).
+  
+- [ ] Étape 5: Marquer une mine.
+  - [ ] RED 17: Marquer une cellule. Décompte un drapeau.
+  - [ ] RED 18: Retirer le drapeau d’une cellule. (retour HIDDEN et incrémentation des drapeaux)
+  - [ ] RED 19: Refuser de flag une cellule révélée (ValueError)
+  - [ ] RED 20: Refuser de flag une cellule si le compteur de drapeaux est à 0.
+  - [ ] RED 21: Refuser de flag une cellule hors limites.
+
+- [ ] Étape 6: Condition de victoire.
+  - [ ] RED 22: fin du jeu si toutes les mines sont marquées.

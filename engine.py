@@ -1,12 +1,32 @@
+import math
+import random
+
 MINE_VALUE = 9
 MIN_SIZE = 5
 MAX_SIZE = 20
 MIN_MINE_RATIO = 5
 MAX_MINE_RATIO = 3
+REVEALED = "R"
+FLAGGED = "F"
+HIDDEN = "H"
+
+
+# SPOT
+def _mkcell(value: int, state: str) -> tuple[int, str]:
+    """Returns a tuple of (value, state) representing a minefield cell.
+
+    Args:
+        value (int): The numerical value associated with the cell.
+        state (str): The state string indicating the condition of the cell.
+
+    Returns:
+        tuple[int, str]: A tuple containing the cell's value and state.
+    """
+    return (value, state)
 
 
 # SOC
-def __validate_dimensions(width: int, height: int):
+def _validate_dimensions(width: int, height: int):
     """Validates the dimensions of the minefield.
 
     Checks if the given width and height are within the allowed range (MIN_SIZE to MAX_SIZE).
@@ -29,7 +49,7 @@ def __validate_dimensions(width: int, height: int):
 
 
 # SOC
-def __calculate_mine_limits(total_cells: int) -> tuple[int, int]:
+def _calculate_mine_limits(total_cells: int) -> tuple[int, int]:
     """Calculates the minimum and maximum number of mines based on the total number of cells.
 
     Args:
@@ -38,7 +58,6 @@ def __calculate_mine_limits(total_cells: int) -> tuple[int, int]:
     Returns:
         tuple[int, int]: A tuple containing the minimum and maximum number of mines.
     """
-    import math
 
     min_mines = math.ceil(total_cells / MIN_MINE_RATIO)
     max_mines = math.floor(total_cells / MAX_MINE_RATIO)
@@ -46,7 +65,7 @@ def __calculate_mine_limits(total_cells: int) -> tuple[int, int]:
 
 
 # SOC
-def __validate_mine_count(total_cells: int, mine_number: int):
+def _validate_mine_count(total_cells: int, mine_number: int):
     """Validates the number of mines to be placed on the minefield.
 
     Checks if the given mine number is within the calculated range of minimum and maximum mines.
@@ -58,7 +77,7 @@ def __validate_mine_count(total_cells: int, mine_number: int):
     Raises:
         ValueError: If mine_number is not within the calculated range of minimum and maximum mines.
     """
-    min_mines, max_mines = __calculate_mine_limits(total_cells)
+    min_mines, max_mines = _calculate_mine_limits(total_cells)
     if not min_mines <= mine_number <= max_mines:
         raise ValueError(
             f"Mine count must be between {min_mines} and {max_mines}, got {mine_number}"
@@ -66,7 +85,7 @@ def __validate_mine_count(total_cells: int, mine_number: int):
 
 
 # SOC
-def __generate_mine_positions(
+def _generate_mine_positions(
     width: int,
     height: int,
     mine_number: int,
@@ -83,7 +102,6 @@ def __generate_mine_positions(
     Returns:
         list[tuple[int, int]]: A list of tuples representing the positions of the mines.
     """
-    import random
 
     cells = [(r, c) for r in range(height) for c in range(width)]
 
@@ -93,7 +111,7 @@ def __generate_mine_positions(
     return random.sample(cells, mine_number)
 
 
-def __place_mine(field: list[list[int]], row: int, col: int):
+def _place_mine(field: list[list[int]], row: int, col: int):
     """Places a mine at the specified position in the minefield.
 
     Args:
@@ -101,7 +119,7 @@ def __place_mine(field: list[list[int]], row: int, col: int):
         row (int): The row index where the mine should be placed.
         col (int): The column index where the mine should be placed.
     """
-    field[row][col] = MINE_VALUE
+    field[row][col] = _mkcell(MINE_VALUE, HIDDEN)
 
 
 def init_minefield(width: int = 5, height: int = 5) -> list[list[int]]:
@@ -114,9 +132,9 @@ def init_minefield(width: int = 5, height: int = 5) -> list[list[int]]:
     Returns:
         list: A 2D list representing the minefield, initialized with zeros.
     """
-    __validate_dimensions(width, height)  # SOC
+    _validate_dimensions(width, height)  # SOC
 
-    return [[0 for _ in range(width)] for _ in range(height)]
+    return [[_mkcell(0, HIDDEN) for _ in range(width)] for _ in range(height)]
 
 
 def place_mines(
@@ -140,22 +158,56 @@ def place_mines(
 
     num_cells = width * height
 
-    __validate_mine_count(num_cells, mine_number)
+    _validate_mine_count(num_cells, mine_number)
 
-    positions = __generate_mine_positions(width, height, mine_number, initial_position)
+    positions = _generate_mine_positions(width, height, mine_number, initial_position)
 
     for r, c in positions:
-        __place_mine(field, r, c)
+        _place_mine(field, r, c)
 
 
 def count_neighboring_mines(field: list[list[int]], row: int, col: int) -> int:
+    """Counts the number of neighboring mines around the specified cell.
+
+    Args:
+        field (list[list[int]]): The minefield to search within.
+        row (int): The row index of the cell to check neighbors for.
+        col (int): The column index of the cell to check neighbors for.
+
+    Returns:
+        int: The count of neighboring mines around the specified cell.
+    """
     height = len(field)
     width = len(field[0])
     count = 0
 
     for r in range(max(0, row - 1), min(height, row + 2)):
         for c in range(max(0, col - 1), min(width, col + 2)):
-            if (r, c) != (row, col) and field[r][c] == 9:
+            if (r, c) != (row, col) and field[r][c] == (MINE_VALUE, HIDDEN):
                 count += 1
 
     return count
+
+
+def reveal_cell(field: list[list[int]], row: int, col: int):
+    """Reveals the specified cell in the minefield.
+
+    Updates the state of the cell to 'R' (revealed). If the cell contains a mine,
+    its value remains as the mine count indicator (MINE_VALUE). Otherwise, it stores
+    the number of neighboring mines.
+
+    Args:
+        field (list[list[int]]): The minefield to modify.
+        row (int): The row index of the cell to reveal.
+        col (int): The column index of the cell to reveal.
+    """
+    value, state = field[row][col]
+    if state == REVEALED:
+        raise ValueError(
+            f"Cell at ({row}, {col}) is already revealed. Cannot reveal it again."
+        )
+    if value == MINE_VALUE:
+        field[row][col] = _mkcell(MINE_VALUE, REVEALED)
+    else:
+        count = count_neighboring_mines(field, row, col)
+        field[row][col] = _mkcell(count, REVEALED)
