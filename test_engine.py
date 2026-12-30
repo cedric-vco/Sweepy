@@ -194,6 +194,14 @@ def test_reveal_cell(mined_field, row: int, col: int, expected: tuple[int, str])
     assert mined_field[row][col] == expected
 
 
-def test_refuse_reveal_cell_already_revealed(reveal_field):
+def test_refuse_reveal_cell_already_revealed(reveal_field: list[list[int]]):
     with pytest.raises(ValueError):
         engine.reveal_cell(reveal_field, 2, 1)
+
+
+@pytest.mark.parametrize("row,col", [(-1, 0), (0, -1), (7, 0), (0, 6), (7, 7)])
+def test_refuse_reveal_off_bounds_cells(
+    reveal_field: list[list[int]], row: int, col: int
+):
+    with pytest.raises(ValueError):
+        engine.reveal_cell(reveal_field, 50, 50)

@@ -201,6 +201,12 @@ def reveal_cell(field: list[list[int]], row: int, col: int):
         row (int): The row index of the cell to reveal.
         col (int): The column index of the cell to reveal.
     """
+    height = len(field)
+    width = len(field[0])
+
+    if not (0 <= row < height and 0 <= col < width):
+        raise ValueError(f"Cell at ({row}, {col}) is out of bounds.")
+
     value, state = field[row][col]
     if state == REVEALED:
         raise ValueError(
