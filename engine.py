@@ -272,3 +272,9 @@ def flag_cell(field: list[list[int]], row: int, col: int):
     """ """
     value, state = field[row][col]
     field[row][col] = _mkcell(value, FLAGGED)
+
+
+def unflag_cell(field: list[list[int]], row: int, col: int):
+    """ """
+    value, state = field[row][col]
+    field[row][col] = _mkcell(value, HIDDEN)

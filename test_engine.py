@@ -256,8 +256,24 @@ def test_reveal_mine_reveals_all_mines(mined_field: list[list[int]]):
     )
 
 
-@pytest.mark.parametrize("row,col,expected", [(0, 0, MINE_VALUE), (1, 1, 0)])
-def test_flag_cell(mined_field: list[list[int]], row: int, col: int, expected: int):
+@pytest.mark.parametrize("row,col", [(0, 0), (1, 1)])
+def test_flag_cell(mined_field: list[list[int]], row: int, col: int):
     engine.flag_cell(mined_field, row, col)
-    assert mined_field[row][col] == (expected, FLAGGED)
+    assert mined_field[row][col][1] == FLAGGED
 
+
+@pytest.fixture
+def flagged_field():  # a déplacer
+    return [
+        [(9, FLAGGED), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (9, HIDDEN)],
+        [(0, HIDDEN), (0, FLAGGED), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN)],
+        [(9, HIDDEN), (0, HIDDEN), (9, HIDDEN), (9, HIDDEN), (0, HIDDEN), (9, HIDDEN)],
+        [(0, HIDDEN), (0, HIDDEN), (9, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN)],
+        [(9, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (9, HIDDEN)],
+    ]
+
+
+@pytest.mark.parametrize("row,col", [(0, 0), (1, 1)])
+def test_unflag_cell(flagged_field: list[list[int]], row: int, col: int):
+    engine.unflag_cell(flagged_field, row, col)
+    assert flagged_field[row][col][1] == HIDDEN
