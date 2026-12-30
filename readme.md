@@ -122,3 +122,5 @@ Tout échec au-delà du changement attendu = **vraie régression à traiter**, p
 - [ ] Étape 1 : Grille (création, dimensions, lecture)
   - [ ] RED 1: Créer une grille carrée 5×5 initialisée à 0.
   - [ ] RED 2: Créer une grille rectangle x×y initialisée à 0. 
+  - [ ] RED 3: Tester les limites (introduction à `pytest.parametrize`)
+  - [ ] RED 4: Refuser les limites **invalides** (introduction à `pytest.raises`)
