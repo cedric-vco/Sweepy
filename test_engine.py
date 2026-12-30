@@ -205,3 +205,31 @@ def test_refuse_reveal_off_bounds_cells(
 ):
     with pytest.raises(ValueError):
         engine.reveal_cell(reveal_field, 50, 50)
+
+
+@pytest.fixture
+def cascade_field():  # sera déplacé plus tard
+    return [
+        [(MINE_VALUE, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (9, HIDDEN)],
+        [(0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN)],
+        [(0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN)],
+        [(0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (9, HIDDEN)],
+    ]
+
+
+def test_cascade_reveal(cascade_field):
+    # Révéler (1, 2) - cellule avec 0 mines voisines
+    engine.reveal_cell(cascade_field, 1, 2)
+
+    # Zone cascadée depuis (1, 2)
+    assert cascade_field[1][2] == (0, REVEALED)
+    assert cascade_field[2][2] == (0, REVEALED)
+    # (0, 1) a 1 mine voisine (la mine en (0, 0)) - cascade s'arrête
+    assert cascade_field[0][1] == (1, REVEALED)
+
+    # Mines restent HIDDEN
+    assert cascade_field[0][0] == (MINE_VALUE, HIDDEN)
+    assert cascade_field[3][4] == (MINE_VALUE, HIDDEN)
+
+    # Zone NON-CASCADÉE reste HIDDEN
+    assert cascade_field[0][4] == (MINE_VALUE, HIDDEN)  # Mine isolée

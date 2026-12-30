@@ -122,6 +122,41 @@ def _place_mine(field: list[list[int]], row: int, col: int):
     field[row][col] = _mkcell(MINE_VALUE, HIDDEN)
 
 
+# SPOT/DRY
+def _get_size(field) -> tuple[int, int]:
+    """Calculates and returns the width and height of the minefield.
+
+    Args:
+        field (list[list[int]]): The 2D list representing the minefield.
+
+    Returns:
+        tuple[int, int]: A tuple containing the calculated width and height.
+    """
+    return len(field[0]), len(field)
+
+
+def _get_neighbors(field: list[list[int]], row: int, col: int) -> list[tuple[int, int]]:
+    """Returns the coordinates of all neighboring cells.
+
+    Args:
+        field (list[list[int]]): The minefield.
+        row (int): The row index of the cell.
+        col (int): The column index of the cell.
+
+    Returns:
+        list[tuple[int, int]]: List of (row, col) coordinates of valid neighbors.
+    """
+    width, height = _get_size(field)
+    neighbors = []
+
+    for r in range(max(0, row - 1), min(height, row + 2)):
+        for c in range(max(0, col - 1), min(width, col + 2)):
+            if (r, c) != (row, col):
+                neighbors.append((r, c))
+
+    return neighbors
+
+
 def init_minefield(width: int = 5, height: int = 5) -> list[list[int]]:
     """Initializes a minefield with the specified width and height.
 
@@ -153,8 +188,7 @@ def place_mines(
         ValueError: If mine_number is not within the calculated range of minimum and maximum mines.
     """
 
-    height = len(field)
-    width = len(field[0])
+    width, height = _get_size(field)
 
     num_cells = width * height
 
@@ -177,15 +211,10 @@ def count_neighboring_mines(field: list[list[int]], row: int, col: int) -> int:
     Returns:
         int: The count of neighboring mines around the specified cell.
     """
-    height = len(field)
-    width = len(field[0])
     count = 0
-
-    for r in range(max(0, row - 1), min(height, row + 2)):
-        for c in range(max(0, col - 1), min(width, col + 2)):
-            if (r, c) != (row, col) and field[r][c] == (MINE_VALUE, HIDDEN):
-                count += 1
-
+    for r, c in _get_neighbors(field, row, col):
+        if field[r][c] == (MINE_VALUE, HIDDEN):
+            count += 1
     return count
 
 
@@ -194,15 +223,15 @@ def reveal_cell(field: list[list[int]], row: int, col: int):
 
     Updates the state of the cell to 'R' (revealed). If the cell contains a mine,
     its value remains as the mine count indicator (MINE_VALUE). Otherwise, it stores
-    the number of neighboring mines.
+    the number of neighboring mines. If a cell has 0 neighboring mines, recursively
+    reveals all neighboring cells (cascade).
 
     Args:
         field (list[list[int]]): The minefield to modify.
         row (int): The row index of the cell to reveal.
         col (int): The column index of the cell to reveal.
     """
-    height = len(field)
-    width = len(field[0])
+    width, height = _get_size(field)
 
     if not (0 <= row < height and 0 <= col < width):
         raise ValueError(f"Cell at ({row}, {col}) is out of bounds.")
@@ -217,3 +246,9 @@ def reveal_cell(field: list[list[int]], row: int, col: int):
     else:
         count = count_neighboring_mines(field, row, col)
         field[row][col] = _mkcell(count, REVEALED)
+
+        if count == 0:
+            for r, c in _get_neighbors(field, row, col):
+                n_val, n_state = field[r][c]
+                if n_state == HIDDEN and n_val != MINE_VALUE:
+                    reveal_cell(field, r, c)
