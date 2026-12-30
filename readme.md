@@ -154,4 +154,5 @@ Tout échec au-delà du changement attendu = **vraie régression à traiter**, p
 
 - [ ] Étape 6: Condition de victoire.
   - [ ] RED 21: fin du jeu si toutes les mines sont marquées.
-  - [ ] RED 22: Refuser de flag une cellule si le compteur de drapeaux est à 0.
+  - [ ] RED 22: fin du jeu si une mine est révélée.
+  - [ ] RED 23: Refuser de flag une cellule si le compteur de drapeaux est à 0.

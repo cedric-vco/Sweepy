@@ -312,3 +312,13 @@ def is_won(field: list[list[tuple[int, str]]]) -> bool:
         for c in range(width)
         if field[r][c][0] == MINE_VALUE
     )
+
+
+def is_lost(field: list[list[tuple[int, str]]]) -> bool:
+    """ """
+    width, height = _get_size(field)
+    return any(
+        field[r][c] == (MINE_VALUE, REVEALED)
+        for r in range(height)
+        for c in range(width)
+    )
