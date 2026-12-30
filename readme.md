@@ -148,7 +148,7 @@ Tout échec au-delà du changement attendu = **vraie régression à traiter**, p
   
 - [ ] Étape 5: Marquer une mine.
   - [ ] RED 17: Marquer une cellule. Décompte un drapeau. (YAGNI, le décompte est nécessaire plus tard)
-  - [ ] RED 18: Retirer le drapeau d’une cellule. (retour HIDDEN et incrémentation des drapeaux)
+  - [ ] RED 18: Retirer le drapeau d’une cellule. (retour HIDDEN et incrémentation des drapeaux (YAGNI))
   - [ ] RED 19: Refuser de flag une cellule révélée (ValueError)
   - [ ] RED 20: Refuser de flag une cellule si le compteur de drapeaux est à 0.
   - [ ] RED 21: Refuser de flag une cellule hors limites.

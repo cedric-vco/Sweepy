@@ -50,6 +50,17 @@ def cascade_field():
     ]
 
 
+@pytest.fixture
+def flagged_field():
+    return [
+        [(9, FLAGGED), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (9, HIDDEN)],
+        [(0, HIDDEN), (0, FLAGGED), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN)],
+        [(9, HIDDEN), (0, HIDDEN), (9, HIDDEN), (9, HIDDEN), (0, HIDDEN), (9, HIDDEN)],
+        [(0, HIDDEN), (0, HIDDEN), (9, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN)],
+        [(9, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (9, HIDDEN)],
+    ]
+
+
 # ----------------------------------------- TESTS ---------------------------------------------------------
 
 
@@ -262,18 +273,12 @@ def test_flag_cell(mined_field: list[list[int]], row: int, col: int):
     assert mined_field[row][col][1] == FLAGGED
 
 
-@pytest.fixture
-def flagged_field():  # a déplacer
-    return [
-        [(9, FLAGGED), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (9, HIDDEN)],
-        [(0, HIDDEN), (0, FLAGGED), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN)],
-        [(9, HIDDEN), (0, HIDDEN), (9, HIDDEN), (9, HIDDEN), (0, HIDDEN), (9, HIDDEN)],
-        [(0, HIDDEN), (0, HIDDEN), (9, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN)],
-        [(9, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (9, HIDDEN)],
-    ]
-
-
 @pytest.mark.parametrize("row,col", [(0, 0), (1, 1)])
 def test_unflag_cell(flagged_field: list[list[int]], row: int, col: int):
-    engine.unflag_cell(flagged_field, row, col)
+    engine.flag_cell(flagged_field, row, col, unflag=True)
     assert flagged_field[row][col][1] == HIDDEN
+
+
+def test_reject_flag_revealed_cell(reveal_field: list[list[int]]):
+    with pytest.raises(ValueError):
+        engine.flag_cell(reveal_field, 2, 1)

@@ -10,6 +10,7 @@ REVEALED = "R"
 FLAGGED = "F"
 HIDDEN = "H"
 
+## ------------------------------------- HELPERS ----------------------------------------------------------
 
 # SPOT
 def _mkcell(value: int, state: str) -> tuple[int, str]:
@@ -169,6 +170,7 @@ def _reveal_all_mines(field: list[list[int]]):
             if value == MINE_VALUE:
                 field[row][col] = _mkcell(MINE_VALUE, REVEALED)
 
+# -------------------------------------- PUBLIC -----------------------------------------------------------
 
 def init_minefield(width: int = 5, height: int = 5) -> list[list[int]]:
     """Initializes a minefield with the specified width and height.
@@ -268,13 +270,24 @@ def reveal_cell(field: list[list[int]], row: int, col: int):
                     reveal_cell(field, r, c)
 
 
-def flag_cell(field: list[list[int]], row: int, col: int):
-    """ """
-    value, state = field[row][col]
-    field[row][col] = _mkcell(value, FLAGGED)
+def flag_cell(field: list[list[int]], row: int, col: int, *, unflag: bool = False):
+    """Flags a cell in the minefield.
 
+    Updates the state of the specified cell to 'FLAGGED' (F). If the cell already contains a flag, attempting to flag it again will not change its state. Note that this function does not raise an error for flags placed on mines or revealed cells; it simply sets the state to FLAGGED if the current state is not already FLAGGED.
 
-def unflag_cell(field: list[list[int]], row: int, col: int):
-    """ """
+    Args:
+        field (list[list[int]]): The minefield to modify.
+        row (int): The row index of the cell to flag.
+        col (int): The column index of the cell to flag.
+        unflag (bool): If True, unflag the cell
+
+    Returns:
+        None.
+
+    """
     value, state = field[row][col]
-    field[row][col] = _mkcell(value, HIDDEN)
+
+    if state == REVEALED:
+        raise ValueError(f"Cell at ({row}, {col}) is either already revealed.")
+
+    field[row][col] = _mkcell(value, HIDDEN if unflag else FLAGGED)
