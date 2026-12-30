@@ -126,3 +126,5 @@ Tout échec au-delà du changement attendu = **vraie régression à traiter**, p
   - [ ] RED 4: Refuser les limites **invalides** (introduction à `pytest.raises`).
   - [ ] RED 5: Placer une mine sur le plateau.
   - [ ] RED 6: Placer plusieurs mines sur le plateau.
+  - [ ] RED 7: Placer *aléatoirement* **plusieurs** mines sur le plateau.
+

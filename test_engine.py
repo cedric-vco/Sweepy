@@ -56,3 +56,14 @@ def test_place_one_mine_on_field(empty_field, row: int, col: int):
 def test_place_five_mines_on_field(empty_field):
     engine.place_mines(empty_field, 5)
     assert sum(1 for row in empty_field for cell in row if cell == 9) == 5
+
+
+def test_place_mines_randomly_on_minefield():
+    pos_list = []
+    for _ in range(5):
+        field = engine.init_minefield(5, 5)  # déjà testé
+        engine.place_mines(field, 5)
+        pos = {(r, c) for r in range(5) for c in range(5) if field[r][c] == 9}
+        pos_list.append(pos)
+
+    assert any(pos_list[i] != pos_list[i + 1] for i in range(len(pos_list) - 1))

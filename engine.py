@@ -29,6 +29,21 @@ def __place_mine(field: list[list[int]], row: int, col: int):
 
 
 def place_mines(field: list[list[int]], mine_number: int):
-    """ """
-    for i in range(mine_number):
-        __place_mine(field, i, i)
+    """Places mines randomly on the minefield.
+
+    Args:
+        field (list[list[int]]): The minefield to modify.
+        mine_number (int): The number of mines to place on the field.
+
+    Raises:
+        ValueError: If there are not enough cells to place the requested number of mines.
+    """
+    import random
+
+    height = len(field)
+    length = len(field[0])
+
+    cells = [(r, c) for r in range(length) for c in range(height)]
+
+    for r, c in random.sample(cells, mine_number):
+        __place_mine(field, r, c)
