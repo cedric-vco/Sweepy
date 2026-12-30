@@ -151,11 +151,7 @@ Tout échec au-delà du changement attendu = **vraie régression à traiter**, p
   - [ ] RED 18: Retirer le drapeau d’une cellule. (retour HIDDEN et incrémentation des drapeaux (YAGNI))
   - [ ] RED 19: Refuser de flag une cellule révélée (ValueError)
   - [ ] RED 20: Refuser de flag une cellule hors limites.
-  - [ ] RED 21: Refuser d’unflag une cellule non marquée.
 
 - [ ] Étape 6: Condition de victoire.
-  - [ ] RED 22: fin du jeu si toutes les mines sont marquées.
-  - [ ] RED 23: fin du jeu si une mine est révélée.
-  - [ ] RED 24: Décompter un drapeau dès qu’il est posé.
-  - [ ] RED 25: Recompter un drapeau s’il est récupéré.
-  - [ ] RED 26: Refuser de flag une cellule si le compteur de drapeaux est à 0.
+  - [ ] RED 21: fin du jeu si toutes les mines sont marquées.
+  - [ ] RED 22: Refuser de flag une cellule si le compteur de drapeaux est à 0.

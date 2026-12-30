@@ -13,39 +13,11 @@ def empty_field() -> list[list[tuple[int, str]]]:
 @pytest.fixture
 def mined_field() -> list[list[tuple[int, str]]]:
     return [
-        [
-            (MINE_VALUE, HIDDEN),
-            (0, HIDDEN),
-            (0, HIDDEN),
-            (0, HIDDEN),
-            (0, HIDDEN),
-            (MINE_VALUE, HIDDEN),
-        ],
+        [(9, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (9, HIDDEN)],
         [(0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN)],
-        [
-            (MINE_VALUE, HIDDEN),
-            (0, HIDDEN),
-            (MINE_VALUE, HIDDEN),
-            (MINE_VALUE, HIDDEN),
-            (0, HIDDEN),
-            (MINE_VALUE, HIDDEN),
-        ],
-        [
-            (0, HIDDEN),
-            (0, HIDDEN),
-            (MINE_VALUE, HIDDEN),
-            (0, HIDDEN),
-            (0, HIDDEN),
-            (0, HIDDEN),
-        ],
-        [
-            (MINE_VALUE, HIDDEN),
-            (0, HIDDEN),
-            (0, HIDDEN),
-            (0, HIDDEN),
-            (0, HIDDEN),
-            (MINE_VALUE, HIDDEN),
-        ],
+        [(9, HIDDEN), (0, HIDDEN), (9, HIDDEN), (9, HIDDEN), (0, HIDDEN), (9, HIDDEN)],
+        [(0, HIDDEN), (0, HIDDEN), (9, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN)],
+        [(9, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (9, HIDDEN)],
     ]
 
 
@@ -71,126 +43,21 @@ def reveal_field() -> list[list[tuple[int, str]]]:
 @pytest.fixture
 def cascade_field() -> list[list[tuple[int, str]]]:
     return [
-        [
-            (MINE_VALUE, HIDDEN),
-            (0, HIDDEN),
-            (0, HIDDEN),
-            (0, HIDDEN),
-            (MINE_VALUE, HIDDEN),
-        ],
+        [(MINE_VALUE, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (9, HIDDEN)],
         [(0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN)],
         [(0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN)],
-        [(0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (MINE_VALUE, HIDDEN)],
+        [(0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (9, HIDDEN)],
     ]
 
 
 @pytest.fixture
 def flagged_field() -> list[list[tuple[int, str]]]:
     return [
-        [
-            (MINE_VALUE, FLAGGED),
-            (0, HIDDEN),
-            (0, HIDDEN),
-            (0, HIDDEN),
-            (0, HIDDEN),
-            (MINE_VALUE, HIDDEN),
-        ],
+        [(9, FLAGGED), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (9, HIDDEN)],
         [(0, HIDDEN), (0, FLAGGED), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN)],
-        [
-            (MINE_VALUE, HIDDEN),
-            (0, HIDDEN),
-            (MINE_VALUE, HIDDEN),
-            (MINE_VALUE, HIDDEN),
-            (0, HIDDEN),
-            (MINE_VALUE, HIDDEN),
-        ],
-        [
-            (0, HIDDEN),
-            (0, HIDDEN),
-            (MINE_VALUE, HIDDEN),
-            (0, HIDDEN),
-            (0, HIDDEN),
-            (0, HIDDEN),
-        ],
-        [
-            (MINE_VALUE, HIDDEN),
-            (0, HIDDEN),
-            (0, HIDDEN),
-            (0, HIDDEN),
-            (0, HIDDEN),
-            (MINE_VALUE, HIDDEN),
-        ],
-    ]
-
-
-@pytest.fixture
-def won_field() -> list[list[tuple[int, str]]]:
-    return [
-        [
-            (MINE_VALUE, FLAGGED),
-            (0, HIDDEN),
-            (0, HIDDEN),
-            (0, HIDDEN),
-            (0, HIDDEN),
-            (MINE_VALUE, FLAGGED),
-        ],
-        [(0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN)],
-        [
-            (MINE_VALUE, FLAGGED),
-            (0, HIDDEN),
-            (MINE_VALUE, FLAGGED),
-            (MINE_VALUE, FLAGGED),
-            (0, HIDDEN),
-            (MINE_VALUE, FLAGGED),
-        ],
-        [(0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN)],
-        [
-            (MINE_VALUE, FLAGGED),
-            (0, HIDDEN),
-            (0, HIDDEN),
-            (0, HIDDEN),
-            (0, HIDDEN),
-            (MINE_VALUE, FLAGGED),
-        ],
-    ]
-
-
-@pytest.fixture
-def loose_field() -> list[list[tuple[int, str]]]:
-    return [
-        [
-            (MINE_VALUE, REVEALED),
-            (0, HIDDEN),
-            (0, HIDDEN),
-            (0, HIDDEN),
-            (0, HIDDEN),
-            (MINE_VALUE, HIDDEN),
-        ],
-        [(0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN)],
-        [
-            (MINE_VALUE, HIDDEN),
-            (0, HIDDEN),
-            (MINE_VALUE, HIDDEN),
-            (MINE_VALUE, HIDDEN),
-            (0, HIDDEN),
-            (MINE_VALUE, HIDDEN),
-        ],
-        [
-            (0, HIDDEN),
-            (0, HIDDEN),
-            (MINE_VALUE, HIDDEN),
-            (0, HIDDEN),
-            (0, HIDDEN),
-            (0, HIDDEN),
-        ],
-        [
-            (MINE_VALUE, HIDDEN),
-            (0, HIDDEN),
-            (0, HIDDEN),
-            (0, HIDDEN),
-            (0, HIDDEN),
-            (MINE_VALUE, HIDDEN),
-        ],
+        [(9, HIDDEN), (0, HIDDEN), (9, HIDDEN), (9, HIDDEN), (0, HIDDEN), (9, HIDDEN)],
+        [(0, HIDDEN), (0, HIDDEN), (9, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN)],
+        [(9, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (9, HIDDEN)],
     ]
 
 
@@ -434,64 +301,37 @@ def test_reject_flag_off_bounds(
         engine.flag_cell(reveal_field, row, col)
 
 
-def test_game_is_won(won_field: list[list[tuple[int, str]]]):
-    assert engine.is_won(won_field) == True
-
-
-def test_game_is_lost(loose_field: list[list[tuple[int, str]]]):
-    assert engine.is_lost(loose_field) == True
-
-
-def test_flag_cell_decrement_flag_count(flagged_field: list[list[tuple:int, str]]):
-    assert engine.flag_cell(flagged_field, 2, 0) == 6
-
-
-def test_unflag_cell_increment_flag_count(flagged_field: list[list[tuple[int, str]]]):
-    assert engine.flag_cell(flagged_field, 0, 0, unflag=True) == 8
-
-
-def test_reject_place_flag_if_no_flag_remains():
-    field = [
+@pytest.fixture
+def won_field() -> list[list[tuple[int, str]]]:
+    return [
         [
-            (9, FLAGGED),
-            (0, FLAGGED),
+            (MINE_VALUE, FLAGGED),
             (0, HIDDEN),
             (0, HIDDEN),
-            (9, HIDDEN),
+            (0, HIDDEN),
+            (0, HIDDEN),
+            (MINE_VALUE, FLAGGED),
         ],
+        [(0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN)],
         [
-            (0, FLAGGED),
-            (0, FLAGGED),
+            (MINE_VALUE, FLAGGED),
             (0, HIDDEN),
+            (MINE_VALUE, FLAGGED),
+            (MINE_VALUE, FLAGGED),
             (0, HIDDEN),
-            (0, HIDDEN),
+            (MINE_VALUE, FLAGGED),
         ],
+        [(0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN), (0, HIDDEN)],
         [
-            (9, FLAGGED),
-            (0, HIDDEN),
-            (9, HIDDEN),
-            (0, HIDDEN),
-            (9, HIDDEN),
-        ],
-        [
-            (0, FLAGGED),
+            (MINE_VALUE, FLAGGED),
             (0, HIDDEN),
             (0, HIDDEN),
             (0, HIDDEN),
             (0, HIDDEN),
-        ],
-        [
-            (9, FLAGGED),
-            (0, HIDDEN),
-            (0, HIDDEN),
-            (0, HIDDEN),
-            (9, HIDDEN),
+            (MINE_VALUE, FLAGGED),
         ],
     ]
-    with pytest.raises(ValueError):
-        engine.flag_cell(field, 2, 2)
 
 
-def test_reject_unflag_non_flagged_cell(mined_field: list[list[tuple[int, str]]]):
-    with pytest.raises(ValueError):
-        engine.flag_cell(mined_field, 2, 2, unflag=True)
+def test_game_is_won(won_field: list[list[tuple[int, str]]]):
+    assert engine.is_won(won_field) == True

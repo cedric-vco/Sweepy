@@ -276,7 +276,7 @@ def reveal_cell(field: list[list[tuple[int, str]]], row: int, col: int):
 
 def flag_cell(
     field: list[list[tuple[int, str]]], row: int, col: int, *, unflag: bool = False
-) -> int:
+):
     """Flags a cell in the minefield.
 
     Updates the state of the specified cell to 'FLAGGED' (F). If the cell already contains a flag, attempting to flag it again will not change its state. Note that this function does not raise an error for flags placed on mines or revealed cells; it simply sets the state to FLAGGED if the current state is not already FLAGGED.
@@ -288,7 +288,7 @@ def flag_cell(
         unflag (bool): If True, unflag the cell
 
     Returns:
-        int: number of flags remaining
+        None.
 
     """
     width, height = _get_size(field)
@@ -300,23 +300,7 @@ def flag_cell(
     if state == REVEALED:
         raise ValueError(f"Cell at ({row}, {col}) is either already revealed.")
 
-    if unflag and state != FLAGGED:
-        raise ValueError(f"You cannot unflag a cell that is not flagged.")
-
     field[row][col] = _mkcell(value, HIDDEN if unflag else FLAGGED)
-
-    total = sum(
-        1 for r in range(height) for c in range(width) if field[r][c][0] == MINE_VALUE
-    )
-    flagged = sum(
-        1 for r in range(height) for c in range(width) if field[r][c][1] == FLAGGED
-    )
-    remaining = total - flagged
-
-    if not 0 <= remaining <= total:
-        raise ValueError(f"Invalid remaining flags count: {remaining}")
-
-    return remaining
 
 
 def is_won(field: list[list[tuple[int, str]]]) -> bool:
@@ -327,14 +311,4 @@ def is_won(field: list[list[tuple[int, str]]]) -> bool:
         for r in range(height)
         for c in range(width)
         if field[r][c][0] == MINE_VALUE
-    )
-
-
-def is_lost(field: list[list[tuple[int, str]]]) -> bool:
-    """ """
-    width, height = _get_size(field)
-    return any(
-        field[r][c] == (MINE_VALUE, REVEALED)
-        for r in range(height)
-        for c in range(width)
     )
