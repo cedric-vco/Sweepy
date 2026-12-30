@@ -276,7 +276,7 @@ def reveal_cell(field: list[list[tuple[int, str]]], row: int, col: int):
 
 def flag_cell(
     field: list[list[tuple[int, str]]], row: int, col: int, *, unflag: bool = False
-):
+) -> int:
     """Flags a cell in the minefield.
 
     Updates the state of the specified cell to 'FLAGGED' (F). If the cell already contains a flag, attempting to flag it again will not change its state. Note that this function does not raise an error for flags placed on mines or revealed cells; it simply sets the state to FLAGGED if the current state is not already FLAGGED.
@@ -288,7 +288,7 @@ def flag_cell(
         unflag (bool): If True, unflag the cell
 
     Returns:
-        None.
+        int: number of flags remaining
 
     """
     width, height = _get_size(field)
@@ -301,6 +301,15 @@ def flag_cell(
         raise ValueError(f"Cell at ({row}, {col}) is either already revealed.")
 
     field[row][col] = _mkcell(value, HIDDEN if unflag else FLAGGED)
+
+    total = sum(
+        1 for r in range(height) for c in range(width) if field[r][c][0] == MINE_VALUE
+    )
+    flagged = sum(
+        1 for r in range(height) for c in range(width) if field[r][c][1] == FLAGGED
+    )
+
+    return total - flagged
 
 
 def is_won(field: list[list[tuple[int, str]]]) -> bool:
