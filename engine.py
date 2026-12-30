@@ -157,7 +157,11 @@ def _get_neighbors(field: list[list[int]], row: int, col: int) -> list[tuple[int
     return neighbors
 
 def _reveal_all_mines(field: list[list[int]]):
-    """ """
+    """Reveals all mines on the minefield by updating their state to 'R' (revealed)
+
+    Args:
+        field (list[list[int]]):  The minefield
+    """
     width, height = _get_size(field)
     for row in range(height):
         for col in range(width):
@@ -262,3 +266,9 @@ def reveal_cell(field: list[list[int]], row: int, col: int):
                 n_val, n_state = field[r][c]
                 if n_state == HIDDEN and n_val != MINE_VALUE:
                     reveal_cell(field, r, c)
+
+
+def flag_cell(field: list[list[int]], row: int, col: int):
+    """ """
+    value, state = field[row][col]
+    field[row][col] = _mkcell(value, FLAGGED)

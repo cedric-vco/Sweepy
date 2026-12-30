@@ -1,7 +1,7 @@
 import pytest
 
 import engine
-from engine import HIDDEN, MINE_VALUE, REVEALED
+from engine import FLAGGED, HIDDEN, MINE_VALUE, REVEALED
 
 # ----------------------------------- FIXTURES ------------------------------------------------------------
 
@@ -222,7 +222,7 @@ def test_refuse_reveal_off_bounds_cells(
         engine.reveal_cell(reveal_field, 50, 50)
 
 
-def test_cascade_reveal(cascade_field):
+def test_cascade_reveal(cascade_field: list[list[int]]):
     # Révéler (1, 2) - cellule avec 0 mines voisines
     engine.reveal_cell(cascade_field, 1, 2)
 
@@ -240,7 +240,7 @@ def test_cascade_reveal(cascade_field):
     assert cascade_field[0][4] == (MINE_VALUE, HIDDEN)  # Mine isolée
 
 
-def test_reveal_mine_reveals_all_mines(mined_field):
+def test_reveal_mine_reveals_all_mines(mined_field: list[list[int]]):
     # 9 0 0 0 0 9
     # 0 0 0 0 0 0
     # 9 0 9 9 0 9
@@ -254,3 +254,10 @@ def test_reveal_mine_reveals_all_mines(mined_field):
             for r, c in [(0, 0), (0, 5), (2, 0), (2, 2), (2, 3), (2, 5), (4, 0), (4, 5)]
         ]
     )
+
+
+@pytest.mark.parametrize("row,col,expected", [(0, 0, MINE_VALUE), (1, 1, 0)])
+def test_flag_cell(mined_field: list[list[int]], row: int, col: int, expected: int):
+    engine.flag_cell(mined_field, row, col)
+    assert mined_field[row][col] == (expected, FLAGGED)
+
