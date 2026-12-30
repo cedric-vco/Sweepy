@@ -1,6 +1,7 @@
 import pytest
 
 import engine
+from engine import MINE_VALUE
 
 
 @pytest.fixture
@@ -94,3 +95,23 @@ def test_reject_mine_count_too_large(width: int, height: int):
     field = engine.init_minefield(width, height)
     with pytest.raises(ValueError):
         engine.place_mines(field, (width * height) // 3 + 1)
+
+
+@pytest.mark.parametrize(
+    "width,height,mmr",
+    [(5, 5, 5), (10, 10, 20), (20, 20, 80), (5, 20, 20), (20, 5, 20)],
+)
+def test_accept_mine_count_at_min_limit(width: int, height: int, mmr: int):
+    field = engine.init_minefield(width, height)
+    engine.place_mines(field, mmr)
+    assert sum(1 for row in field for cell in row if cell == MINE_VALUE) == mmr
+
+
+@pytest.mark.parametrize(
+    "width,height,mmr",
+    [(5, 5, 8), (10, 10, 33), (20, 20, 133), (5, 20, 33), (20, 5, 33)],
+)
+def test_accept_mine_count_at_max_limit(width: int, height: int, mmr: int):
+    field = engine.init_minefield(width, height)
+    engine.place_mines(field, mmr)
+    assert sum(1 for row in field for cell in row if cell == MINE_VALUE) == mmr
