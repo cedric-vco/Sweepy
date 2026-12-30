@@ -1,0 +1,4 @@
+etapes_tdd.md
+.claude/
+__pycache__/engine.cpython-315.pyc
+__pycache__/test_engine.cpython-315-pytest-9.2.0.pyc
