@@ -112,11 +112,11 @@ def _generate_mine_positions(
     return random.sample(cells, mine_number)
 
 
-def _place_mine(field: list[list[int]], row: int, col: int):
+def _place_mine(field: list[list[tuple[int, str]]], row: int, col: int):
     """Places a mine at the specified position in the minefield.
 
     Args:
-        field (list[list[int]]): The minefield to modify.
+        field (list[list[tuple[int, str]]]): The minefield to modify.
         row (int): The row index where the mine should be placed.
         col (int): The column index where the mine should be placed.
     """
@@ -124,11 +124,11 @@ def _place_mine(field: list[list[int]], row: int, col: int):
 
 
 # SPOT/DRY
-def _get_size(field) -> tuple[int, int]:
+def _get_size(field: list[list[tuple[int, str]]]) -> tuple[int, int]:
     """Calculates and returns the width and height of the minefield.
 
     Args:
-        field (list[list[int]]): The 2D list representing the minefield.
+        field (list[list[tuple[int, str]]]): The 2D list representing the minefield.
 
     Returns:
         tuple[int, int]: A tuple containing the calculated width and height.
@@ -136,11 +136,13 @@ def _get_size(field) -> tuple[int, int]:
     return len(field[0]), len(field)
 
 
-def _get_neighbors(field: list[list[int]], row: int, col: int) -> list[tuple[int, int]]:
+def _get_neighbors(
+    field: list[list[tuple[int, str]]], row: int, col: int
+) -> list[tuple[int, int]]:
     """Returns the coordinates of all neighboring cells.
 
     Args:
-        field (list[list[int]]): The minefield.
+        field (list[list[tuple[int, str]]]): The minefield.
         row (int): The row index of the cell.
         col (int): The column index of the cell.
 
@@ -157,11 +159,11 @@ def _get_neighbors(field: list[list[int]], row: int, col: int) -> list[tuple[int
 
     return neighbors
 
-def _reveal_all_mines(field: list[list[int]]):
+def _reveal_all_mines(field: list[list[tuple[int, str]]]):
     """Reveals all mines on the minefield by updating their state to 'R' (revealed)
 
     Args:
-        field (list[list[int]]):  The minefield
+        field (list[list[tuple[int, str]]]):  The minefield
     """
     width, height = _get_size(field)
     for row in range(height):
@@ -172,7 +174,7 @@ def _reveal_all_mines(field: list[list[int]]):
 
 # -------------------------------------- PUBLIC -----------------------------------------------------------
 
-def init_minefield(width: int = 5, height: int = 5) -> list[list[int]]:
+def init_minefield(width: int = 5, height: int = 5) -> list[list[tuple[int, str]]]:
     """Initializes a minefield with the specified width and height.
 
     Args:
@@ -188,14 +190,14 @@ def init_minefield(width: int = 5, height: int = 5) -> list[list[int]]:
 
 
 def place_mines(
-    field: list[list[int]],
+    field: list[list[tuple[int, str]]],
     mine_number: int,
     initial_position: tuple[int, int] | None = None,
 ):
     """Places mines on the minefield at specified positions.
 
     Args:
-        field (list[list[int]]): The minefield to modify.
+        field (list[list[tuple[int, str]]]): The minefield to modify.
         mine_number (int): The number of mines to place on the minefield.
         initial_position (tuple[int, int] | None, optional): A position to exclude from mine placement. Defaults to None.
 
@@ -215,11 +217,13 @@ def place_mines(
         _place_mine(field, r, c)
 
 
-def count_neighboring_mines(field: list[list[int]], row: int, col: int) -> int:
+def count_neighboring_mines(
+    field: list[list[tuple[int, str]]], row: int, col: int
+) -> int:
     """Counts the number of neighboring mines around the specified cell.
 
     Args:
-        field (list[list[int]]): The minefield to search within.
+        field (list[list[tuple[int, str]]]): The minefield to search within.
         row (int): The row index of the cell to check neighbors for.
         col (int): The column index of the cell to check neighbors for.
 
@@ -233,7 +237,7 @@ def count_neighboring_mines(field: list[list[int]], row: int, col: int) -> int:
     return count
 
 
-def reveal_cell(field: list[list[int]], row: int, col: int):
+def reveal_cell(field: list[list[tuple[int, str]]], row: int, col: int):
     """Reveals the specified cell in the minefield.
 
     Updates the state of the cell to 'R' (revealed). If the cell contains a mine,
@@ -242,7 +246,7 @@ def reveal_cell(field: list[list[int]], row: int, col: int):
     reveals all neighboring cells (cascade).
 
     Args:
-        field (list[list[int]]): The minefield to modify.
+        field (list[list[tuple[int, str]]]): The minefield to modify.
         row (int): The row index of the cell to reveal.
         col (int): The column index of the cell to reveal.
     """
@@ -270,19 +274,21 @@ def reveal_cell(field: list[list[int]], row: int, col: int):
                     reveal_cell(field, r, c)
 
 
-def flag_cell(field: list[list[int]], row: int, col: int, *, unflag: bool = False):
+def flag_cell(
+    field: list[list[tuple[int, str]]], row: int, col: int, *, unflag: bool = False
+) -> int:
     """Flags a cell in the minefield.
 
     Updates the state of the specified cell to 'FLAGGED' (F). If the cell already contains a flag, attempting to flag it again will not change its state. Note that this function does not raise an error for flags placed on mines or revealed cells; it simply sets the state to FLAGGED if the current state is not already FLAGGED.
 
     Args:
-        field (list[list[int]]): The minefield to modify.
+        field (list[list[tuple[int, str]]]): The minefield to modify.
         row (int): The row index of the cell to flag.
         col (int): The column index of the cell to flag.
         unflag (bool): If True, unflag the cell
 
     Returns:
-        None.
+        int: number of flags remaining
 
     """
     width, height = _get_size(field)
@@ -294,4 +300,41 @@ def flag_cell(field: list[list[int]], row: int, col: int, *, unflag: bool = Fals
     if state == REVEALED:
         raise ValueError(f"Cell at ({row}, {col}) is either already revealed.")
 
+    if unflag and state != FLAGGED:
+        raise ValueError(f"You cannot unflag a cell that is not flagged.")
+
     field[row][col] = _mkcell(value, HIDDEN if unflag else FLAGGED)
+
+    total = sum(
+        1 for r in range(height) for c in range(width) if field[r][c][0] == MINE_VALUE
+    )
+    flagged = sum(
+        1 for r in range(height) for c in range(width) if field[r][c][1] == FLAGGED
+    )
+    remaining = total - flagged
+
+    if not 0 <= remaining <= total:
+        raise ValueError(f"Invalid remaining flags count: {remaining}")
+
+    return remaining
+
+
+def is_won(field: list[list[tuple[int, str]]]) -> bool:
+    """ """
+    width, height = _get_size(field)
+    return all(
+        field[r][c][1] == FLAGGED
+        for r in range(height)
+        for c in range(width)
+        if field[r][c][0] == MINE_VALUE
+    )
+
+
+def is_lost(field: list[list[tuple[int, str]]]) -> bool:
+    """ """
+    width, height = _get_size(field)
+    return any(
+        field[r][c] == (MINE_VALUE, REVEALED)
+        for r in range(height)
+        for c in range(width)
+    )
