@@ -285,6 +285,10 @@ def flag_cell(field: list[list[int]], row: int, col: int, *, unflag: bool = Fals
         None.
 
     """
+    width, height = _get_size(field)
+    if not (0 <= row < height and 0 <= col < width):
+        raise ValueError(f"Cell at ({row}, {col}) is out of bounds.")
+
     value, state = field[row][col]
 
     if state == REVEALED:

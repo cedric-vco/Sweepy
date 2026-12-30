@@ -282,3 +282,9 @@ def test_unflag_cell(flagged_field: list[list[int]], row: int, col: int):
 def test_reject_flag_revealed_cell(reveal_field: list[list[int]]):
     with pytest.raises(ValueError):
         engine.flag_cell(reveal_field, 2, 1)
+
+
+@pytest.mark.parametrize("row,col", [(-1, 0), (0, -1), (7, 7)])
+def test_reject_flag_off_bounds(reveal_field: list[list[int]], row: int, col: int):
+    with pytest.raises(ValueError):
+        engine.flag_cell(reveal_field, row, col)
