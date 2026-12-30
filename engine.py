@@ -146,3 +146,16 @@ def place_mines(
 
     for r, c in positions:
         __place_mine(field, r, c)
+
+
+def count_neighboring_mines(field: list[list[int]], row: int, col: int) -> int:
+    height = len(field)
+    width = len(field[0])
+    count = 0
+
+    for r in range(max(0, row - 1), min(height, row + 2)):
+        for c in range(max(0, col - 1), min(width, col + 2)):
+            if (r, c) != (row, col) and field[r][c] == 9:
+                count += 1
+
+    return count

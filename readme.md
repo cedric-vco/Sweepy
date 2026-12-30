@@ -131,7 +131,9 @@ Tout échec au-delà du changement attendu = **vraie régression à traiter**, p
   - [ ] RED 8: On évite de placer une mine sur la position initiale (première case à révéler).
   - [ ] RED 9: Tester la contrainte min 1/5, max 1/3 de mines sur le plateau.
   - [ ] RED 10: Tester les limites de placement de mines.
-  
+
 > [!WARNING]
 > Il est temps de refactorer. Le code devient conséquent, il est nécessaire de faire un peu de ménager et d’améliorer la visibilité du code, autant des tests que du moteur.
 
+- [ ] Étape 3: Calculer le nombre de mines dans le voisinage. (Demande un autre refactor.)
+  - [ ] RED 11: Compter le nombre de mines dans le voisinage d’une cellule.

@@ -115,3 +115,33 @@ def test_accept_mine_count_at_max_limit(width: int, height: int, mmr: int):
     field = engine.init_minefield(width, height)
     engine.place_mines(field, mmr)
     assert sum(1 for row in field for cell in row if cell == MINE_VALUE) == mmr
+
+
+@pytest.fixture
+def mined_field():  # sera déplacé plus tard
+    return [
+        [9, 0, 0, 0, 0, 9],
+        [0, 0, 0, 0, 0, 0],
+        [9, 0, 9, 9, 0, 9],
+        [0, 0, 9, 0, 0, 0],
+        [9, 0, 0, 0, 0, 9],
+    ]
+
+
+@pytest.mark.parametrize(
+    "row,col,expected",
+    [
+        (0, 1, 1),
+        (1, 1, 3),
+        (3, 3, 3),
+        (1, 4, 3),
+        (3, 1, 4),
+        (4, 2, 1),
+        (1, 0, 2),
+        (3, 5, 2),
+    ],
+)
+def test_count_neighboring_mines(
+    mined_field: list[list[int]], row: int, col: int, expected: int
+):
+    assert engine.count_neighboring_mines(mined_field, row, col) == expected
