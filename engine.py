@@ -260,6 +260,20 @@ def reveal_cell(field: list[list[tuple[int, str]]], row: int, col: int):
         raise ValueError(
             f"Cell at ({row}, {col}) is already revealed. Cannot reveal it again."
         )
+    elif state == FLAGGED:
+        raise ValueError(f"Cannot reveal a cell that is flagged.")
+    if value == MINE_VALUE:
+        field[row][col] = _mkcell(MINE_VALUE, REVEALED)
+        _reveal_all_mines(field)
+    else:
+        count = count_neighboring_mines(field, row, col)
+        field[row][col] = _mkcell(count, REVEALED)
+
+        if count == 0:
+            for r, c in _get_neighbors(field, row, col):
+                n_val, n_state = field[r][c]
+                if n_state == HIDDEN and n_val != MINE_VALUE:
+                    reveal_cell(field, r, c)
     if value == MINE_VALUE:
         field[row][col] = _mkcell(MINE_VALUE, REVEALED)
         _reveal_all_mines(field)
@@ -300,6 +314,9 @@ def flag_cell(
     if state == REVEALED:
         raise ValueError(f"Cell at ({row}, {col}) is either already revealed.")
 
+    if unflag and state != FLAGGED:
+        raise ValueError(f"You cannot unflag a cell that is not flagged.")
+
     field[row][col] = _mkcell(value, HIDDEN if unflag else FLAGGED)
 
     total = sum(
@@ -308,8 +325,12 @@ def flag_cell(
     flagged = sum(
         1 for r in range(height) for c in range(width) if field[r][c][1] == FLAGGED
     )
+    remaining = total - flagged
 
-    return total - flagged
+    if not 0 <= remaining <= total:
+        raise ValueError(f"Invalid remaining flags count: {remaining}")
+
+    return remaining
 
 
 def is_won(field: list[list[tuple[int, str]]]) -> bool:

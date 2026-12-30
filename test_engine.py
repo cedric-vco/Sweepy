@@ -448,3 +448,60 @@ def test_flag_cell_decrement_flag_count(flagged_field: list[list[tuple:int, str]
 
 def test_unflag_cell_increment_flag_count(flagged_field: list[list[tuple[int, str]]]):
     assert engine.flag_cell(flagged_field, 0, 0, unflag=True) == 8
+
+
+def test_reject_place_flag_if_no_flag_remains():
+    field = [
+        [
+            (9, FLAGGED),
+            (0, FLAGGED),
+            (0, HIDDEN),
+            (0, HIDDEN),
+            (9, HIDDEN),
+        ],
+        [
+            (0, FLAGGED),
+            (0, FLAGGED),
+            (0, HIDDEN),
+            (0, HIDDEN),
+            (0, HIDDEN),
+        ],
+        [
+            (9, FLAGGED),
+            (0, HIDDEN),
+            (9, HIDDEN),
+            (0, HIDDEN),
+            (9, HIDDEN),
+        ],
+        [
+            (0, FLAGGED),
+            (0, HIDDEN),
+            (0, HIDDEN),
+            (0, HIDDEN),
+            (0, HIDDEN),
+        ],
+        [
+            (9, FLAGGED),
+            (0, HIDDEN),
+            (0, HIDDEN),
+            (0, HIDDEN),
+            (9, HIDDEN),
+        ],
+    ]
+    with pytest.raises(ValueError):
+        engine.flag_cell(field, 2, 2)
+
+
+def test_reject_unflag_non_flagged_cell(mined_field: list[list[tuple[int, str]]]):
+    with pytest.raises(ValueError):
+        engine.flag_cell(mined_field, 2, 2, unflag=True)
+
+
+def test_reject_reveal_flagged_cell(flagged_field: list[list[tuple[int, str]]]):
+    with pytest.raises(ValueError):
+        engine.reveal_cell(flagged_field, 0, 0)
+
+
+def test_reject_unflag_revealed_cell(reveal_field: list[list[tuple[int, str]]]):
+    with pytest.raises(ValueError):
+        engine.flag_cell(reveal_field, 2, 1, unflag=True)
