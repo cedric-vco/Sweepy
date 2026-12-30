@@ -128,4 +128,8 @@ Tout échec au-delà du changement attendu = **vraie régression à traiter**, p
   - [ ] RED 6: Placer plusieurs mines sur le plateau.
   - [ ] RED 7: Placer *aléatoirement* **plusieurs** mines sur le plateau.
   - [ ] RED 8: On évite de placer une mine sur la position initiale (première case à révéler).
+  - [ ] RED 9: Tester la contrainte min 1/5, max 1/3 de mines sur le plateau.
+  
+> [!WARNING]
+> Il est temps de refactorer. Le code devient conséquent, il est nécessaire de faire un peu de ménager et d’améliorer la visibilité du code, autant des tests que du moteur.
 

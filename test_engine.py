@@ -5,7 +5,7 @@ import engine
 
 @pytest.fixture
 def empty_field() -> list[list[int]]:
-    return engine.init_minefield(5, 5)
+    return engine.init_minefield(5, 10)
 
 
 def test_init_minefield_square():
@@ -42,9 +42,6 @@ def test_reject_invalid_dimensions(width: int, height: int):
         engine.init_minefield(width, height)
 
 
-
-
-
 @pytest.mark.parametrize(
     "row,col", [(2, 2), (3, 0), (0, 3), (0, 0), (4, 4), (0, 4), (4, 0)]
 )
@@ -53,9 +50,10 @@ def test_place_one_mine_on_field(empty_field: list[list[int]], row: int, col: in
     assert empty_field[row][col] == 9
 
 
-def test_place_five_mines_on_field(empty_field: list[list[int]]):
-    engine.place_mines(empty_field, 5)
-    assert sum(1 for row in empty_field for cell in row if cell == 9) == 5
+def test_place_ten_mines_on_field(empty_field: list[list[int]]):
+    mines = 10
+    engine.place_mines(empty_field, mines)
+    assert sum(1 for row in empty_field for cell in row if cell == 9) == mines
 
 
 def test_place_mines_randomly_on_minefield():
@@ -75,6 +73,24 @@ def test_place_mines_randomly_on_minefield():
 def test_place_mines_randomly_without_initial_position(
     empty_field: list[list[int]], initial_pos: tuple[int, int]
 ):
-    engine.place_mines(empty_field, 20, initial_pos)
+    engine.place_mines(empty_field, 15, initial_pos)
     ir, ic = initial_pos
     assert empty_field[ir][ic] == 0
+
+
+@pytest.mark.parametrize(
+    "width,height", [(5, 5), (10, 10), (15, 10), (20, 20), (20, 5)]
+)
+def test_reject_mine_count_too_small(width: int, height: int):
+    field = engine.init_minefield(width, height)
+    with pytest.raises(ValueError):
+        engine.place_mines(field, (width * height) // 5 - 1)
+
+
+@pytest.mark.parametrize(
+    "width,height", [(5, 5), (10, 10), (15, 10), (20, 20), (20, 5)]
+)
+def test_reject_mine_count_too_large(width: int, height: int):
+    field = engine.init_minefield(width, height)
+    with pytest.raises(ValueError):
+        engine.place_mines(field, (width * height) // 3 + 1)
